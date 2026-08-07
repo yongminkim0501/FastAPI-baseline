@@ -1,0 +1,32 @@
+"""Wiring for the <<module_name>> domain.
+
+This is the domain's composition root — the one place its objects are assembled.
+Cross-domain repositories, if this domain ever needs one, get injected here and
+nowhere else, which keeps the coupling auditable from a single file.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.dependency import get_db
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.service import <<class_name>>Service
+
+
+def get_<<module_name>>_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> <<class_name>>Repository:
+    return <<class_name>>Repository(db)
+
+
+def get_<<module_name>>_service(
+    repository: Annotated[<<class_name>>Repository, Depends(get_<<module_name>>_repository)],
+) -> <<class_name>>Service:
+    return <<class_name>>Service(repository)
+
+
+<<class_name>>ServiceDep = Annotated[<<class_name>>Service, Depends(get_<<module_name>>_service)]

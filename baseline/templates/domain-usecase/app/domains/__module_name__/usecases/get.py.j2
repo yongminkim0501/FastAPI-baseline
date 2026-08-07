@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from uuid import UUID
+
+from app.domains.<<module_name>>.exceptions import <<class_name>>NotFound
+from app.domains.<<module_name>>.model import <<class_name>>
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+
+
+class Get<<class_name>>:
+    """Fetch one <<module_name>>, or reject."""
+
+    def __init__(self, repository: <<class_name>>Repository) -> None:
+        self.repository = repository
+
+    async def execute(self, <<module_name>>_id: UUID) -> <<class_name>>:
+        entity = await self.repository.get(<<module_name>>_id)
+        if entity is None:
+            raise <<class_name>>NotFound(f"<<module_name>> {<<module_name>>_id} not found")
+        return entity

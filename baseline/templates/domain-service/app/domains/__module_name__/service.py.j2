@@ -1,0 +1,54 @@
+from __future__ import annotations
+
+from uuid import UUID
+
+from app.domains.<<module_name>>.exceptions import (
+    <<class_name>>AlreadyExists,
+    <<class_name>>NotFound,
+)
+from app.domains.<<module_name>>.model import <<class_name>>
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.schema import <<class_name>>Create, <<class_name>>Update
+
+
+class <<class_name>>Service:
+    """Business rules for <<module_name>>.
+
+    The transaction boundary belongs to ``get_db``, so this layer never commits —
+    it flushes and lets the request decide whether the work is durable.
+    """
+
+    def __init__(self, repository: <<class_name>>Repository) -> None:
+        self.repository = repository
+
+    async def get(self, <<module_name>>_id: UUID) -> <<class_name>>:
+        entity = await self.repository.get(<<module_name>>_id)
+        if entity is None:
+            raise <<class_name>>NotFound(f"<<module_name>> {<<module_name>>_id} not found")
+        return entity
+
+    async def list(self, *, limit: int, offset: int) -> tuple[list[<<class_name>>], int]:
+        return await self.repository.list(limit=limit, offset=offset)
+
+    async def create(self, payload: <<class_name>>Create) -> <<class_name>>:
+        await self._reject_duplicate_name(payload.name)
+        return await self.repository.add(<<class_name>>(**payload.model_dump()))
+
+    async def update(self, <<module_name>>_id: UUID, payload: <<class_name>>Update) -> <<class_name>>:
+        entity = await self.get(<<module_name>>_id)
+        changes = payload.model_dump(exclude_unset=True)
+
+        new_name = changes.get("name")
+        if new_name is not None and new_name != entity.name:
+            await self._reject_duplicate_name(new_name)
+
+        for field, value in changes.items():
+            setattr(entity, field, value)
+        return await self.repository.save(entity)
+
+    async def delete(self, <<module_name>>_id: UUID) -> None:
+        await self.repository.delete(await self.get(<<module_name>>_id))
+
+    async def _reject_duplicate_name(self, name: str) -> None:
+        if await self.repository.get_by_name(name) is not None:
+            raise <<class_name>>AlreadyExists(f"<<module_name>> named {name!r} already exists")

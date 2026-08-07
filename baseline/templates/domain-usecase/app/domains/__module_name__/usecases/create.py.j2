@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from app.domains.<<module_name>>.exceptions import <<class_name>>AlreadyExists
+from app.domains.<<module_name>>.model import <<class_name>>
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.schema import <<class_name>>Create
+
+
+class Create<<class_name>>:
+    """Create a <<module_name>>, rejecting a name that is already taken."""
+
+    def __init__(self, repository: <<class_name>>Repository) -> None:
+        self.repository = repository
+
+    async def execute(self, payload: <<class_name>>Create) -> <<class_name>>:
+        if await self.repository.get_by_name(payload.name) is not None:
+            raise <<class_name>>AlreadyExists(
+                f"<<module_name>> named {payload.name!r} already exists"
+            )
+        return await self.repository.add(<<class_name>>(**payload.model_dump()))

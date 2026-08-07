@@ -1,0 +1,57 @@
+"""Wiring for the <<module_name>> domain.
+
+This is the domain's composition root — the one place its objects are assembled.
+Cross-domain repositories, if this domain ever needs one, get injected here and
+nowhere else, which keeps the coupling auditable from a single file.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.dependency import get_db
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.usecases.create import Create<<class_name>>
+from app.domains.<<module_name>>.usecases.delete import Delete<<class_name>>
+from app.domains.<<module_name>>.usecases.get import Get<<class_name>>
+from app.domains.<<module_name>>.usecases.list import List<<class_plural>>
+from app.domains.<<module_name>>.usecases.update import Update<<class_name>>
+
+
+def provide_repository(db: Annotated[AsyncSession, Depends(get_db)]) -> <<class_name>>Repository:
+    return <<class_name>>Repository(db)
+
+
+RepositoryDep = Annotated[<<class_name>>Repository, Depends(provide_repository)]
+
+
+def provide_get(repository: RepositoryDep) -> Get<<class_name>>:
+    return Get<<class_name>>(repository)
+
+
+GetDep = Annotated[Get<<class_name>>, Depends(provide_get)]
+
+
+def provide_list(repository: RepositoryDep) -> List<<class_plural>>:
+    return List<<class_plural>>(repository)
+
+
+def provide_create(repository: RepositoryDep) -> Create<<class_name>>:
+    return Create<<class_name>>(repository)
+
+
+def provide_update(repository: RepositoryDep, get: GetDep) -> Update<<class_name>>:
+    return Update<<class_name>>(repository, get)
+
+
+def provide_delete(repository: RepositoryDep, get: GetDep) -> Delete<<class_name>>:
+    return Delete<<class_name>>(repository, get)
+
+
+CreateDep = Annotated[Create<<class_name>>, Depends(provide_create)]
+ListDep = Annotated[List<<class_plural>>, Depends(provide_list)]
+UpdateDep = Annotated[Update<<class_name>>, Depends(provide_update)]
+DeleteDep = Annotated[Delete<<class_name>>, Depends(provide_delete)]

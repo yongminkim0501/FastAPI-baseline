@@ -1,0 +1,23 @@
+"""Model registry.
+
+``Base.metadata`` is only complete once every domain's ``model`` module has been
+imported.  Alembic autogenerate and the test-suite schema both go through here
+so that adding a domain requires no edit to either.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import MetaData
+
+from app.core.discovery import domain_names, import_domain_module
+from app.database.base import Base
+
+
+def load_models() -> None:
+    for name in domain_names():
+        import_domain_module(name, "model")
+
+
+def metadata() -> MetaData:
+    load_models()
+    return Base.metadata

@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+from uuid import UUID
+
+from app.domains.<<module_name>>.exceptions import <<class_name>>AlreadyExists
+from app.domains.<<module_name>>.model import <<class_name>>
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.schema import <<class_name>>Update
+from app.domains.<<module_name>>.usecases.get import Get<<class_name>>
+
+
+class Update<<class_name>>:
+    """Apply a partial update.
+
+    Takes ``Get<<class_name>>`` rather than re-implementing the lookup — use cases
+    compose with each other, which is what keeps the not-found behaviour in one
+    place instead of drifting between operations.
+    """
+
+    def __init__(self, repository: <<class_name>>Repository, get: Get<<class_name>>) -> None:
+        self.repository = repository
+        self.get = get
+
+    async def execute(self, <<module_name>>_id: UUID, payload: <<class_name>>Update) -> <<class_name>>:
+        entity = await self.get.execute(<<module_name>>_id)
+        changes = payload.model_dump(exclude_unset=True)
+
+        new_name = changes.get("name")
+        if new_name is not None and new_name != entity.name:
+            await self._reject_duplicate_name(new_name)
+
+        for field, value in changes.items():
+            setattr(entity, field, value)
+        return await self.repository.save(entity)
+
+    async def _reject_duplicate_name(self, name: str) -> None:
+        if await self.repository.get_by_name(name) is not None:
+            raise <<class_name>>AlreadyExists(f"<<module_name>> named {name!r} already exists")

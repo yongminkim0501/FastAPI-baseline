@@ -1,0 +1,17 @@
+from __future__ import annotations
+
+from uuid import UUID
+
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+from app.domains.<<module_name>>.usecases.get import Get<<class_name>>
+
+
+class Delete<<class_name>>:
+    """Remove a <<module_name>>."""
+
+    def __init__(self, repository: <<class_name>>Repository, get: Get<<class_name>>) -> None:
+        self.repository = repository
+        self.get = get
+
+    async def execute(self, <<module_name>>_id: UUID) -> None:
+        await self.repository.delete(await self.get.execute(<<module_name>>_id))

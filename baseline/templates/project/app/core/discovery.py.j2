@@ -1,0 +1,33 @@
+"""Domain auto-discovery.
+
+Adding a domain means dropping a folder into ``app/domains`` — nothing else in
+the tree gets edited.  Both the API router and the model registry find domains
+through here, which is what keeps ``add-domain`` a pure create operation.
+"""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import pkgutil
+from types import ModuleType
+
+from app import domains
+
+
+def domain_names() -> list[str]:
+    """Every package directly under ``app/domains``, in a stable order."""
+    return sorted(module.name for module in pkgutil.iter_modules(domains.__path__) if module.ispkg)
+
+
+def import_domain_module(domain: str, submodule: str) -> ModuleType | None:
+    """Import ``app.domains.<domain>.<submodule>``, or return None if absent.
+
+    Only a genuinely missing submodule yields None — an ImportError raised
+    *inside* a module that does exist still propagates, so real breakage is
+    never silently skipped.
+    """
+    qualified = f"{domains.__name__}.{domain}.{submodule}"
+    if importlib.util.find_spec(qualified) is None:
+        return None
+    return importlib.import_module(qualified)

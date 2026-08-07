@@ -1,0 +1,41 @@
+[project]
+name = "fastapi-baseline"
+version = "0.1.0"
+description = "Scaffolding generator for domain-oriented FastAPI projects"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1",
+    "typer>=0.15",
+]
+
+[project.scripts]
+baseline = "baseline.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["baseline"]
+artifacts = ["baseline/templates/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "integration: runs the generated project's own pytest/ruff/mypy (needs uv + network)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["baseline/templates"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -1,0 +1,11 @@
+from __future__ import annotations
+
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    """Declarative base shared by every domain model.
+
+    Domains import ``Base`` from here rather than from each other, so model
+    modules stay free of cross-domain imports.
+    """

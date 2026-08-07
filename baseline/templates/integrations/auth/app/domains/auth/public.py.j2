@@ -1,0 +1,39 @@
+"""Public surface of the auth domain — contract #2.
+
+fastapi-users owns this domain's internals: the manager, the backend, the user
+database.  Other domains import from here and nowhere else, so none of them ends
+up coupled to the library.  Replacing it later is a change confined to this
+folder.
+
+Typical use in another domain's router::
+
+    from app.domains.auth.public import CurrentUser
+
+    @router.post("")
+    async def create_thing(payload: ThingCreate, user: CurrentUser) -> ThingRead:
+        ...
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domains.auth.dependencies import current_active_user, current_superuser
+from app.domains.auth.model import User
+
+CurrentUser = Annotated[User, Depends(current_active_user)]
+CurrentSuperuser = Annotated[User, Depends(current_superuser)]
+
+
+async def get_email(db: AsyncSession, user_id: uuid.UUID) -> str | None:
+    user = await db.get(User, user_id)
+    return user.email if user is not None else None
+
+
+async def is_active(db: AsyncSession, user_id: uuid.UUID) -> bool:
+    user = await db.get(User, user_id)
+    return user is not None and user.is_active

@@ -1,0 +1,32 @@
+"""Root API router.
+
+Domain routers are mounted by discovery, not by hand.  That is the reason
+``add-domain`` never has to edit an existing file.
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from app.core.discovery import domain_names, import_domain_module
+
+api_router = APIRouter()
+
+
+@api_router.get("/health", tags=["health"])
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+def mount_domains(parent: APIRouter) -> None:
+    for name in domain_names():
+        module = import_domain_module(name, "router")
+        if module is None:
+            continue
+        router = getattr(module, "router", None)
+        if router is None:
+            raise RuntimeError(f"app.domains.{name}.router defines no `router` object")
+        parent.include_router(router)
+
+
+mount_domains(api_router)

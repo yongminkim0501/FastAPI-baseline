@@ -1,0 +1,44 @@
+"""Domain error hierarchy.
+
+Domains raise these (or subclasses of them) and never touch HTTP status codes.
+``app.core.handlers`` does the translation, so a domain's ``exceptions.py`` stays
+a list of one-liners.
+"""
+
+from __future__ import annotations
+
+
+class DomainError(Exception):
+    """Base class for anything a domain deliberately rejects."""
+
+    status_code: int = 500
+    code: str = "internal_error"
+
+    def __init__(self, message: str | None = None) -> None:
+        self.message = message or self.code
+        super().__init__(self.message)
+
+
+class NotFound(DomainError):
+    status_code = 404
+    code = "not_found"
+
+
+class Conflict(DomainError):
+    status_code = 409
+    code = "conflict"
+
+
+class ValidationFailed(DomainError):
+    status_code = 422
+    code = "validation_failed"
+
+
+class PermissionDenied(DomainError):
+    status_code = 403
+    code = "permission_denied"
+
+
+class Unauthorized(DomainError):
+    status_code = 401
+    code = "unauthorized"

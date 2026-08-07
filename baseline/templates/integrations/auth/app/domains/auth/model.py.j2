@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from fastapi_users.db import SQLAlchemyBaseUserTableUUID
+
+from app.database.base import Base
+from app.shared.model import Timestamped
+
+
+class User(SQLAlchemyBaseUserTableUUID, Timestamped, Base):
+    """The user table.
+
+    fastapi-users supplies ``id``, ``email``, ``hashed_password``, ``is_active``,
+    ``is_superuser`` and ``is_verified``.  ``UUIDPrimaryKey`` is deliberately not
+    mixed in — the library's base already owns the primary key.
+
+    Add profile columns here; splitting them into a separate domain is only worth
+    it once they have rules of their own.
+    """
+
+    __tablename__ = "users"

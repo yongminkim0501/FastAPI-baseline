@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Query, status
+
+from app.domains.<<module_name>>.dependencies import (
+    CreateDep,
+    DeleteDep,
+    GetDep,
+    ListDep,
+    UpdateDep,
+)
+from app.domains.<<module_name>>.schema import (
+    <<class_name>>Create,
+    <<class_name>>Read,
+    <<class_name>>Update,
+)
+from app.shared.schema import Page, PageParams
+
+router = APIRouter(prefix="/<<route_prefix>>", tags=["<<route_prefix>>"])
+
+
+@router.get("")
+async def list_<<table_name>>(
+    usecase: ListDep,
+    params: Annotated[PageParams, Query()],
+) -> Page[<<class_name>>Read]:
+    items, total = await usecase.execute(limit=params.limit, offset=params.offset)
+    return Page(
+        items=[<<class_name>>Read.model_validate(item) for item in items],
+        total=total,
+        limit=params.limit,
+        offset=params.offset,
+    )
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+async def create_<<module_name>>(
+    payload: <<class_name>>Create,
+    usecase: CreateDep,
+) -> <<class_name>>Read:
+    return <<class_name>>Read.model_validate(await usecase.execute(payload))
+
+
+@router.get("/{<<module_name>>_id}")
+async def get_<<module_name>>(
+    <<module_name>>_id: UUID,
+    usecase: GetDep,
+) -> <<class_name>>Read:
+    return <<class_name>>Read.model_validate(await usecase.execute(<<module_name>>_id))
+
+
+@router.patch("/{<<module_name>>_id}")
+async def update_<<module_name>>(
+    <<module_name>>_id: UUID,
+    payload: <<class_name>>Update,
+    usecase: UpdateDep,
+) -> <<class_name>>Read:
+    return <<class_name>>Read.model_validate(await usecase.execute(<<module_name>>_id, payload))
+
+
+@router.delete("/{<<module_name>>_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_<<module_name>>(
+    <<module_name>>_id: UUID,
+    usecase: DeleteDep,
+) -> None:
+    await usecase.execute(<<module_name>>_id)

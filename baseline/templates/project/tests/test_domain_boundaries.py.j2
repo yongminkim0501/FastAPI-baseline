@@ -1,0 +1,51 @@
+"""Cross-domain imports must go through the other domain's ``public`` module.
+
+This is the rule that keeps a domain deletable.  If nothing reaches past
+``public``, removing a folder can only break code that declared it depends on
+that domain — and the failure shows up as an import error, not as silently
+skipped business rules.
+"""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+DOMAINS_DIR = Path(__file__).resolve().parents[1] / "app" / "domains"
+DOMAIN_PACKAGE = "app.domains"
+
+
+def _imported_modules(tree: ast.Module) -> list[str]:
+    """Absolute module names imported by a file. Relative imports are same-domain."""
+    modules: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            modules.append(node.module)
+    return modules
+
+
+def test_domains_reach_each_other_only_through_public() -> None:
+    violations: list[str] = []
+
+    for source in sorted(DOMAINS_DIR.rglob("*.py")):
+        relative = source.relative_to(DOMAINS_DIR)
+        if len(relative.parts) < 2:
+            continue  # app/domains/__init__.py itself
+        owner = relative.parts[0]
+
+        tree = ast.parse(source.read_text(encoding="utf-8"))
+        for module in _imported_modules(tree):
+            if not module.startswith(f"{DOMAIN_PACKAGE}."):
+                continue
+            path = module[len(DOMAIN_PACKAGE) + 1 :].split(".")
+            target = path[0]
+            if target == owner:
+                continue
+            if path[1:2] != ["public"]:
+                violations.append(
+                    f"{relative}: imports {module} — use {DOMAIN_PACKAGE}.{target}.public"
+                )
+
+    assert not violations, "cross-domain import violations:\n" + "\n".join(violations)

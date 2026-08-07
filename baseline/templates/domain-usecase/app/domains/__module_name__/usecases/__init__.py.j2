@@ -1,0 +1,7 @@
+"""One class per use case, each with a single ``execute``.
+
+The service style puts every operation on one object; this style gives each its
+own file and its own constructor.  That makes a use case's real dependencies
+impossible to hide — if ``UpdateArticle`` needs three collaborators, its
+signature says so — at the cost of more files per domain.
+"""

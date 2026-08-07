@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+import uuid
+
+from fastapi_users.authentication import AuthenticationBackend, BearerTransport, JWTStrategy
+
+from app.core.config import settings
+from app.domains.auth.config import auth_settings
+from app.domains.auth.model import User
+
+bearer_transport = BearerTransport(tokenUrl=f"{settings.api_prefix}/auth/jwt/login")
+
+
+def get_jwt_strategy() -> JWTStrategy[User, uuid.UUID]:
+    return JWTStrategy(
+        secret=auth_settings.secret,
+        lifetime_seconds=auth_settings.token_lifetime_seconds,
+    )
+
+
+auth_backend = AuthenticationBackend(
+    name="jwt",
+    transport=bearer_transport,
+    get_strategy=get_jwt_strategy,
+)

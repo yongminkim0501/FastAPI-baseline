@@ -1,0 +1,23 @@
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.session import SessionFactory
+
+
+async def get_db() -> AsyncIterator[AsyncSession]:
+    """Request-scoped session: commits on success, rolls back on any exception.
+
+    Because the transaction boundary lives here, services and repositories only
+    ever ``flush()`` — they never decide when a request is durable.
+    """
+    async with SessionFactory() as session:
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise
+        else:
+            await session.commit()

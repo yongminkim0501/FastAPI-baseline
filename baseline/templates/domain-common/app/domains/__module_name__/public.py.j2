@@ -1,0 +1,26 @@
+"""Public surface of the <<module_name>> domain.
+
+Other domains may import **this module and nothing else** from
+``app.domains.<<module_name>>`` — ``tests/test_domain_boundaries.py`` enforces it.
+
+Expose narrow, purpose-named functions rather than the service or repository:
+that way callers cannot bypass a rule this domain owns, and cannot pick up side
+effects they did not ask for.
+"""
+
+from __future__ import annotations
+
+from uuid import UUID
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+
+
+async def exists(db: AsyncSession, <<module_name>>_id: UUID) -> bool:
+    return await <<class_name>>Repository(db).get(<<module_name>>_id) is not None
+
+
+async def get_name(db: AsyncSession, <<module_name>>_id: UUID) -> str | None:
+    entity = await <<class_name>>Repository(db).get(<<module_name>>_id)
+    return entity.name if entity is not None else None

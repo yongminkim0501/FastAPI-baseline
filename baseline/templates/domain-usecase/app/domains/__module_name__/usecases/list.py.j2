@@ -1,0 +1,14 @@
+from __future__ import annotations
+
+from app.domains.<<module_name>>.model import <<class_name>>
+from app.domains.<<module_name>>.repository import <<class_name>>Repository
+
+
+class List<<class_plural>>:
+    """Page through <<table_name>>."""
+
+    def __init__(self, repository: <<class_name>>Repository) -> None:
+        self.repository = repository
+
+    async def execute(self, *, limit: int, offset: int) -> tuple[list[<<class_name>>], int]:
+        return await self.repository.list(limit=limit, offset=offset)

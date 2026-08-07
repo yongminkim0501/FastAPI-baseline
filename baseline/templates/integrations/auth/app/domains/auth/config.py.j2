@@ -1,0 +1,29 @@
+"""Settings owned by the auth domain.
+
+Kept here rather than in ``app.core.config`` so that adding auth stays a pure
+create — no existing file needs editing.  Every integration should do the same.
+"""
+
+from __future__ import annotations
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class AuthSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="AUTH_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    # One secret signs access tokens, password-reset tokens and verification
+    # tokens. Split it into three if you ever need to rotate them separately.
+    # HS256 wants at least 32 bytes (RFC 7518 §3.2) — hence the length of the
+    # placeholder. Generate a real one with `openssl rand -hex 32`.
+    secret: str = "dev-only-change-me-before-deploying-anywhere"
+    token_lifetime_seconds: int = 3600
+
+
+auth_settings = AuthSettings()

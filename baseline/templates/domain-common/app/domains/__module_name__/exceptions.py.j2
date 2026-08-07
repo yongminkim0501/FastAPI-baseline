@@ -1,0 +1,11 @@
+from __future__ import annotations
+
+from app.core.exceptions import Conflict, NotFound
+
+
+class <<class_name>>NotFound(NotFound):
+    code = "<<module_name>>_not_found"
+
+
+class <<class_name>>AlreadyExists(Conflict):
+    code = "<<module_name>>_already_exists"
